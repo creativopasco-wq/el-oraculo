@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Oráculo Espiritual</title>
+    <style>
+        /* Estilos Base y Fondo Místico */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Georgia', serif;
+            background: #0b0518 url('fondo.jpg') no-repeat center center fixed;
+            background-size: cover;
+            color: #f3e5ab;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Capa oscura para mejorar legibilidad */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(11, 5, 24, 0.75);
+            z-index: 1;
+        }
+
+        /* Contenedor Principal (Adaptable a PC y Móvil) */
+        .oracle-container {
+            position: relative;
+            z-index: 2;
+            background: rgba(25, 15, 45, 0.85);
+            border: 2px solid #d4af37;
+            border-radius: 15px;
+            padding: 30px;
+            width: 90%;
+            max-width: 550px;
+            text-align: center;
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.3);
+            box-sizing: border-box;
+            backdrop-filter: blur(5px);
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            color: #d4af37;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 5px;
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+        }
+
+        p.subtitle {
+            font-style: italic;
+            font-size: 0.95rem;
+            color: #b39ddb;
+            margin-bottom: 25px;
+        }
+
+        /* Formularios e Inputs */
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            font-size: 0.9rem;
+            color: #d4af37;
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+        }
+
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid #5e35b1;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 1rem;
+            box-sizing: border-box;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus, textarea :focus {
+            border-color: #d4af37;
+            outline: none;
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
+        }
+
+        textarea {
+            resize: none;
+            height: 80px;
+        }
+
+        /* Botón de Activación Ritualmente Místico */
+        .oracle-btn {
+            background: linear-gradient(45deg, #4a148c, #7b1fa2);
+            color: #d4af37;
+            border: 1px solid #d4af37;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 25px;
+            cursor: pointer;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            transition: all 0.4s ease;
+            width: 100%;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+        }
+
+        .oracle-btn:hover {
+            background: linear-gradient(45deg, #7b1fa2, #4a148c);
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.6);
+            transform: translateY(-2px);
+        }
+
+        /* Pantalla de Carga / Animación */
+        .loading {
+            display: none;
+            margin: 20px 0;
+            font-style: italic;
+            color: #b39ddb;
+            animation: pulse 1.5s infinite;
+        }
+
+        /* Cuadro de Respuesta */
+        .result-box {
+            display: none;
+            margin-top: 25px;
+            padding: 20px;
+            border-top: 1px dashed #d4af37;
+            animation: fadeIn 1s ease-out;
+        }
+
+        .personal-greeting {
+            font-size: 1.1rem;
+            color: #b39ddb;
+            margin-bottom: 10px;
+        }
+
+        .prediction-text {
+            font-size: 1.3rem;
+            line-height: 1.6;
+            color: #fff;
+            font-style: italic;
+            text-shadow: 0 0 5px rgba(255,255,255,0.2);
+        }
+
+        /* Animaciones */
+        @keyframes pulse {
+            0% { opacity: 0.4; }
+            50% { opacity: 1; }
+            100% { opacity: 0.4; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Controles de Audio */
+        .audio-control {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            color: #d4af37;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="overlay"></div>
+
+    <audio id="bg-music" loop>
+        <source src="ambiente.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="oracle-container">
+        <button class="audio-control" id="mute-btn" onclick="toggleAudio()">🎵 Activar Música</button>
+        
+        <h1>El Oráculo</h1>
+        <p class="subtitle">Encuentra las respuestas que el universo tiene para ti</p>
+
+        <div id="oracle-form">
+            <div class="input-group">
+                <label for="username">Tu Nombre:</label>
+                <input type="text" id="username" placeholder="Escribe tu nombre aquí..." autocomplete="off">
+            </div>
+
+            <div class="input-group">
+                <label for="question">Tu Pregunta al Universo:</label>
+                <textarea id="question" placeholder="¿Qué deseas saber? Concentra tu energía..."></textarea>
+            </div>
+
+            <button class="oracle-btn" onclick="consultarOraculo()">Consultar al Destino</button>
+        </div>
+
+        <div class="loading" id="loading-text">Conectando con tu vibración y alineando los astros...</div>
+
+        <div class="result-box" id="result-box">
+            <div class="personal-greeting" id="greeting"></div>
+            <div class="prediction-text" id="prediction"></div>
+            <button class="oracle-btn" style="margin-top:20px; font-size:0.9rem; padding:10px;" onclick="reiniciar()">Hacer otra consulta</button>
+        </div>
+    </div>
+
+    <script>
+        // Array con las líneas extraídas de tus textos estructurados
+        const revelaciones = [
+            "TODO LO QUE BUSCAS YA ESTÁ DENTRO DE TI",
+            "LA MEDITACIÓN ES UNA HERRAMIENTA PODEROSA PARA CONECTARTE CON LO DIVINO",
+            "EL UNIVERSO SIEMPRE TE RESPONDE. PERO DEBES APRENDER A ESCUCHAR SU VOZ",
+            "TU INTUICIÓN ES LA GUÍA MÁS CONFIABLE QUE TIENES.",
+            "LA FELICIDAD ES UN ESTADO MENTAL QUE PUEDES CREAR DENTRO DE TI MISMO",
+            "LA GRATITUD ES LA CLAVE PARA ABRIR LAS PUERTAS DE LA ABUNDANCIA",
+            "TUS MIEDOS SON SOLO UNA ILUSIÓN",
+            "NO EXISTE UNA VERDAD UNIVERSAL SOLO TU VERDAD PERSONAL",
+            "TU MENTE ES UNA PODEROSA HERRAMIENTA CREATIVA / XIX / -the Sun.",
+            "TU VIBRACIÓN ATRAE LO QUE MANIFIESTAS A TU VIDA.",
+            "LA FELICIDAD NO ES UNA META A ALCANZAR. SINO UN ESTADO MENTAL A CULTIVAR",
+            "TU CORAZÓN ES EL CENTRO DE TU PODER PERSONAL",
+            "LA SANACIÓN INTERIOR ES UN VIAJE QUE REQUIERE TIEMPO Y PACIENCIA",
+            "LA SABIDURIA ES EL FRUTO DE LA EXPERIENCIA Y LA CONCIENCIA",
+            "LA VIDA SIEMPRE TE OFRECE LA OPORTUNIDAD DE CRECER Y APRENDER",
+            "EL AMOR ES LA FUERZA MÁS PODEROSA DEL UNIVERSO",
+            "EL MIEDO ES SOLO LA AUSENCIA DE AMOR",
+            "EL TIEMPO ES SOLO UNA ILUSIÓN",
+            "LA MUERTE NO EXISTE. SOLO LA TRANSICIÓN A OTRA DIMENSIÓN",
+            "TU ALMA ES ETERNA",
+            "TU PROPÓSITO EN LA VIDA ES ENCONTRAR TU MISIÓN PERSONAL",
+            "LA GRATITUD ES EL ANTÍDOTO CONTRA LA TRISTEZA Y LA DESESPERACIÓN",
+            "TU INTENCIÓN ES LA CLAVE PARA CREAR LA REALIDAD QUE DESEAS.",
+            "LA GRATITUD ES EL ANTÍDOTO CONTRA LA TRISTEZA Y LA DESESPERACIÓN.",
+            "TU MENTE PUEDE SER TU MEJOR AMIGA O TU PEOR ENEMIGA",
+            "EL SILENCIO INTERIOR ES EL LUGAR DONDE PUEDES ENCONTRAR LA PAZ.",
+            "EL DOLOR PUEDE SER UNA OPORTUNIDAD DE CRECIMIENTO PERSONAL.",
+            "LA VIDA ES UNA EXPERIENCIA DIVINA QUE DEBES ABRAZAR.",
+            "EL PASADO NO EXISTE. SOLO EL PRESENTE.",
+            "EL PERDÓN ES LA CLAVE PARA LIBERARSE DEL PASADO.",
+            "TU VISIÓN ES TU FUTURO.",
+            "EL AMOR POR UNO MISMO ES LA BASE DEL AMOR POR LOS DEMÁS.",
+            "LA HUMILDAD ES EL CAMINO A LA SABIDURÍA.",
+            "LA COMPASIÓN ES LA FOCO DE ABRIR EL CORAZÓN.",
+            "EL CONOCIMIENTO ES SÓLO LA PRIMERA ETAPA EN EL CAMINO DE LA SABIDURÍA.",
+            "TU REALIDAD ES UNA PROJECCIÓN DE TU MENTE.",
+            "TU MENTE PUEDE CREAR LA REALIDAD QUE DESEAS.",
+            "LA ENERGÍA SIGUE A LA ATENCIÓN",
+            "TU ATENCIÓN ES LA CLAVE PARA CREAR TU REALIDAD.",
+            "TU VIDA ES UN REGALO PRECIOSO QUE DEBES APRECIAR.",
+            "LA FELICIDAD NO DEPENDE DE LAS CIRCUNSTANCIAS.",
+            "LA BELLEZA ESTÁ EN TODAS PARTES. SOLO NECESITAS TENER OJOS PARA VERLA.",
+            "EL CAMBIO ES INEVITABLE. HAY QUE APRENDER A ADAPTARSE.",
+            "TU CAPACIDAD DE CURACIÓN ES INFINITA.",
+            "TU MENTE PUEDE SANAR TU CUERPO.",
+            "TU MENTE PUEDE TRANSFORMAR TU MUNDO INTERIOR Y EXTERIOR.",
+            "EL AMOR NO TIENE LÍMITES.",
+            "EL PODER DEL AMOR PUEDE CURARLO TODO.",
+            "TU INTUICIÓN SIEMPRE TE GUIARÁ EN LA DIRECCIÓN CORRECTA.",
+            "TU ALMA YA SABE LA RESPUESTA A TUS PREGUNTAS.",
+            "TU VIDA ES UN VIAJE DE AUTODESCUBRIMIENTO.",
+            "LA ÚNICA MANERA DE ENCONTRAR LA FELICIDAD ES A TRAVÉS DEL AMOR.",
+            "EL MIEDO ES SOLO UNA BARRERA QUE TIENES QUE SUPERAR.",
+            "TU MENTE PUEDE CREAR LA PAZ INTERIOR QUE BUSCAS.",
+            "LA GRATITUD ES LA PUERTA A LA ALEGRÍA.",
+            "SU VERDAD PERSONAL ES LA CLAVE PARA SU CRECIMIENTO ESPIRITUAL.",
+            "LA VIDA ES UNA OPORTUNIDAD PARA APRENDER Y CRECER.",
+            "TU MENTE PUEDE CREAR LA ABUNDANCIA QUE BUSCAS.",
+            "TU MENTE PUEDE TRANSFORMAR TU REALIDAD EXTERNA.",
+            "TU MENTE ES UNA PODEROSA HERRAMIENTA CREATIVA QUE DEBES APRENDER A USAR.",
+            "TU VIDA ES UNA OPORTUNIDAD PARA VIVIR TU MISIÓN PERSONAL.",
+            "LA FELICIDAD ES UNA ELECCIÓN QUE TIENES QUE HACER TODOS LOS DÍAS.",
+            "TU INTENCIÓN PUEDE TRANSFORMAR TU REALIDAD.",
+            "LA GRATITUD ES LA CLAVE PARA ABRIR LAS PUERTAS DE LA ABUNDANCIA EN TU VIDA.",
+            "TU MENTE PUEDE CREAR LA REALIDAD QUE DESEAS. SOLO TIENES QUE CREER EN ELLA.",
+            "LA VIDA ES UNA OPORTUNIDAD PARA CONECTAR CON LO DIVINO.",
+            "TU ALMA YA SABE EL CAMINO A SEGUIR.",
+            "LA MEDITACIÓN ES UNA HERRAMIENTA PODEROSA PARA CONECTARTE CON TU ALMA.",
+            "LA HUMILDAD ES LA CLAVE PARA APRENDER Y CRECER.",
+            "LA COMPASIÓN ES LA CLAVE PARA LA PAZ INTERIOR.",
+            "TU MENTE PUEDE CONVERTIR CUALQUIER SITUACIÓN EN UNA OPORTUNIDAD DE CRECIMIENTO.",
+            "TU MENTE ES TU HERRAMIENTA PARA CREAR LA REALIDAD QUE DESEAS.",
+            "TU MENTE PUEDE CREAR LA PAZ INTERIOR QUE BUSCAS.",
+            "TU MENTE PUEDE SANAR CUALQUIER HERIDA EMOCIONAL.",
+            "TU ALMA YA CONOCE TU VERDADERO PROPÓSITO EN LA VIDA.",
+            "TU INTUICIÓN ES LA GUÍA MÁS CONFIABLE QUE TIENES EN LA VIDA.",
+            "TU MENTE PUEDE CREAR LA ABUNDANCIA QUE BUSCAS. SOLO TIENES QUE CREERLO.",
+            "TU MENTE PUEDE CREAR LA VIDA QUE ESTÁS BUSCANDO. SOLO TIENES QUE ENCONTRARLA DENTRO DE TI MISMO.",
+            "TU MENTE PUEDE CREAR LA REALIDAD QUE DESEAS. SOLO DEBES CONFIAR EN TI MISMO.",
+            "LA GRATITUD ES LA CLAVE PARA ABRIR LAS PUERTAS DE LA PROSPERIDAD EN TU VIDA.",
+            "TU VIDA ES UNA OPORTUNIDAD PARA MANIFESTAR TU VISIÓN.",
+            "TU INTENCIÓN ES LA FUERZA IMPULSORA DE TU VIDA.",
+            "LA MEDITACIÓN ES UNA HERRAMIENTA PARA DESPEJAR TU MENTE Y CONECTARTE CON LO DIVINO.",
+            "TU ALMA YA SABE QUE CAMINO TOMAR. SOLO TIENES QUE ESCUCHARLA.",
+            "TU MENTE ES TU HERRAMIENTA PARA CREAR TU REALIDAD.",
+            "TU MENTE PUEDE CREAR LA FELICIDAD QUE BUSCAS. SOLO TIENES QUE CREERLO.",
+            "TU VIDA ES UNA OPORTUNIDAD PARA EXPRESAR TU POTENCIAL DIVINO.",
+            "TU MENTE PUEDE CREAR LA ABUNDANCIA QUE BUSCAS. SOLO TIENES QUE CULTIVAR LA GRATITUD.",
+            "TU MENTE PUEDE CREAR LA REALIDAD QUE DESEAS. SOLO TIENES QUE ENFOCAR TU ATENCIÓN EN ELLA.",
+            "TU VIDA ES UNA OPORTUNIDAD PARA APRENDER SOBRE TI MISMO Y LO DIVINO.",
+            "TU ALMA YA SABE LA VERDAD QUE BUSCAS. SOLO TIENES QUE ESCUCHARLA.",
+            "TU MENTE PUEDE CREAR LA PAZ INTERIOR QUE BUSCAS. SOLO TIENES QUE DEJAR IR TUS MIEDOS.",
+            "TU MENTE PUEDE CONVERTIR CUALQUIER SITUACIÓN EN UNA OPORTUNIDAD DE CRECIMIENTO PERSONAL.",
+            "TU INTENCIÓN PUEDE CREAR LA REALIDAD QUE DESEAS. SOLO TIENES QUE MANTENER TU ENFOQUE EN ELLA.",
+            "TU VIDA ES UNA OPORTUNIDAD PARA CONECTARTE CON TU PROPÓSITO DIVINO.",
+            "LA GRATITUD ES LA CLAVE PARA ABRIR LAS PUERTAS DE LA PROSPERIDAD EN TU VIDA.",
+            "TU MENTE PUEDE CREAR LA FELICIDAD QUE BUSCAS. SOLO TIENES QUE ABRIR TU CORAZÓN AL AMOR.",
+            "TU ALMA YA SABE QUE CAMINO TOMAR. SOLO TIENES QUE SEGUIR A TU CORAZÓN.",
+            "TU MENTE PUEDE CREAR LA ABUNDANCIA QUE BUSCAS. SOLO TIENES QUE DEJAR IR TUS LIMITACIONES.",
+            "TU VIDA ES UNA OPORTUNIDAD PARA EXPRESAR TU CREATIVIDAD DIVINA.",
+            "TU INTENCIÓN ES LA FUERZA QUE TE IMPULSA HACIA LA REALIZACIÓN DE TUS SUEÑOS.",
+            "LA MEDITACIÓN ES UNA HERRAMIENTA PARA CONECTAR CON TU SABIDURÍA INTERIOR.",
+            "TU ALMA YA SABE LA VERDAD QUE BUSCAS. SOLO NECESITAS ESCUCHARLA CON ATENCIÓN.",
+            "TU MENTE PUEDE CREAR LA REALIDAD QUE DESEAS. SOLO TIENES QUE CREER EN TI MISMO.",
+            "TU VIDA ES UNA OPORTUNIDAD PARA DESCUBRIR TU POTENCIAL DIVINO."
+        ];
+
+        const audio = document.getElementById('bg-music');
+        const muteBtn = document.getElementById('mute-btn');
+
+        // Función para controlar la música de fondo
+        function toggleAudio() {
+            if (audio.paused) {
+                audio.play().catch(error => console.log("Interacción requerida para audio"));
+                muteBtn.innerText = "⏸ Pausar Música";
+            } else {
+                audio.pause();
+                muteBtn.innerText = "🎵 Activar Música";
+            }
+        }
+
+        // Lógica de consulta del oráculo
+        function consultarOraculo() {
+            const nombre = document.getElementById('username').value.trim();
+            const pregunta = document.getElementById('question').value.trim();
+
+            if (nombre === "" || pregunta === "") {
+                alert("Por favor, introduce tu nombre y tu pregunta para abrir el canal espiritual.");
+                return;
+            }
+
+            // Iniciar audio automáticamente al interactuar si no estaba activo
+            if (audio.paused) {
+                audio.play().catch(() => {});
+                muteBtn.innerText = "⏸ Pausar Música";
+            }
+
+            // Ocultar formulario y mostrar animación de carga
+            document.getElementById('oracle-form').style.display = 'none';
+            const loadingText = document.getElementById('loading-text');
+            loadingText.style.display = 'block';
+
+            // Simular lectura mística de 2.5 segundos
+            setTimeout(() => {
+                loadingText.style.display = 'none';
+
+                // Selección totalmente aleatoria de las 105 opciones de tu texto
+                const indiceAleatorio = Math.floor(Math.random() * revelaciones.length);
+                const respuestaOraculo = revelaciones[indiceAleatorio];
+
+                // Inyectar datos en el cuadro de resultados
+                document.getElementById('greeting').innerText = `Escucha atento, ${nombre}, la respuesta a tu inquietud...`;
+                document.getElementById('prediction').innerText = `"${respuestaOraculo}"`;
+
+                // Mostrar cuadro de resultados
+                document.getElementById('result-box').style.display = 'block';
+            }, 2500);
+        }
+
+        // Función para reiniciar el oráculo
+        function reiniciar() {
+            document.getElementById('result-box').style.display = 'none';
+            document.getElementById('question').value = '';
+            document.getElementById('oracle-form').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
